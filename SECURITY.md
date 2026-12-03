@@ -28,4 +28,9 @@ In scope: the code of this repository and the Docker image it publishes.
 
 Out of scope: Gladys Assistant itself (report to
 [GladysAssistant/Gladys](https://github.com/GladysAssistant/Gladys/security)) and
-the third-party services and APIs this integration talks to.
+the third-party services this integration talks to: the open data portal of
+Saint-Étienne Métropole and the STAS network data it publishes.
+
+The integration needs no account and stores no secret: it only downloads the
+public STAS timetable (kept in the container's `/data` volume) and real-time
+feed.

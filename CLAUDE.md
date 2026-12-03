@@ -31,16 +31,22 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          creates the SDK client, registers src/app.js, connects
+src/app.js                        every SDK handler (registered before connect()), manifest actions
+src/devices/index.js              stop registry, poller, refresh helpers
+src/devices/stop.js               the STOP device: features, states, scene triggers fired
+src/stas/service.js               StasService: GTFS download/cache in /data, GTFS-RT, queries
+src/stas/gtfs.js                  GTFS parsing: stops, stop resolution, timetable, calendars
+src/stas/realtime.js              GTFS-RT protobuf decoding + per-departure prediction
+src/stas/departures.js            next departures (timetable + real time, filters)
+src/stas/zip.js, csv.js, time.js  ZIP reader, streaming CSV, Europe/Paris time (no dependency)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
+docs/en.md, fr.md, de.md, es.md   user documentation, re-hosted by Gladys (mandatory)
 test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+test/support/stas-fixtures.js     tiny GTFS network as a real ZIP, GTFS-RT encoder, test service
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 

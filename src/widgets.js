@@ -1,167 +1,202 @@
 // -----------------------------------------------------------------------------
 // Dashboard widgets (SDK v0.14+, Gladys 5.1+).
 //
-// A widget puts the integration's own data on the Gladys dashboard without a
-// dedicated core widget. The manifest `widgets` field declares its identity
-// (key, label, icon, optional per-instance `settings`); at runtime the
-// integration returns a DECLARATIVE content — `text`, `value`, `gauge`,
-// `status`, `chart`, `card-list`, `image`, `button` — that the core renders
-// with its own theme, dark mode and translations. No HTML, no CSS.
+// `next_departures`: the departure board of one stop — the next three
+// departures as tiles (minutes), the following ones as a list (time, line,
+// destination, cancelled), where the times come from, and a refresh button.
+// The content is computed (not device-bound: the list has no feature), with a
+// one-minute TTL, the pace minutes change at.
 //
-// Each entry of WIDGETS is keyed by the widget `key` and exposes:
-//   - get(gladys, { settings, language, units, config }): the content,
-//     registered by index.js with `gladys.onWidgetGet(key, ...)`;
-//   - action(gladys, { actionKey, params, settings, config }) (optional): a
-//     tapped `button` carrying an `action`, registered with
-//     `gladys.onWidgetAction`.
-//
-// Check your contents in the tests with `validateWidgetContent` (exported by
-// the SDK, see test/widgets.test.js), or run with DEBUG=gladys-integration-sdk
-// to have the SDK log every violation of the vocabulary and the budget.
+// Each entry of WIDGETS exposes:
+//   - get(gladys, { settings, language, service }): the content, registered by
+//     src/app.js with `gladys.onWidgetGet(key, ...)`;
+//   - action(gladys, { actionKey, params, service, context }): a tapped
+//     `button`, registered with `gladys.onWidgetAction`.
 // -----------------------------------------------------------------------------
 
-import {
-  createLogger,
-  DEVICE_FEATURE_CATEGORIES,
-  DEVICE_TRANSPORTS,
-  WIDGET_COLORS,
-} from '@gladysassistant/integration-sdk';
-import { identifyDevice } from './devices/index.js';
-import { weatherStation } from './devices/weatherStation.js';
-import { plug } from './devices/plug.js';
-import { light } from './devices/light.js';
+import { createLogger, WIDGET_COLORS } from '@gladysassistant/integration-sdk';
+import { findStopByExternalId, refreshStop } from './devices/index.js';
+import { stopDevice } from './devices/stop.js';
+import { minutesUntil } from './stas/departures.js';
+import { REALTIME_STATUS } from './stas/service.js';
+import { formatClock } from './stas/time.js';
 
 const logger = createLogger({ name: 'widgets' });
 
 // Widget key, as declared in the manifest `widgets` field.
-export const DEMO_STATUS_WIDGET = 'demo_status';
+export const NEXT_DEPARTURES_WIDGET = 'next_departures';
 
-// Keys of the `button` actions the demo_status content declares.
-const DEMO_STATUS_ACTIONS = { IDENTIFY_LIGHT: 'identify_light' };
+const ACTIONS = { REFRESH: 'refresh' };
 
-// How the plug transport reads in the status list.
-const TRANSPORT_STATUS = {
-  [DEVICE_TRANSPORTS.LOCAL]: { value: { en: 'Local', fr: 'Locale' }, color: WIDGET_COLORS.SUCCESS },
-  [DEVICE_TRANSPORTS.CLOUD]: { value: { en: 'Cloud', fr: 'Cloud' }, color: WIDGET_COLORS.INFO },
-  [DEVICE_TRANSPORTS.UNREACHABLE]: {
-    value: { en: 'Unreachable', fr: 'Injoignable' },
-    color: WIDGET_COLORS.DANGER,
+const TILES = 3;
+const LIST_ITEMS = 7;
+
+const TEXTS = {
+  noStop: {
+    en: 'Add a stop in the STAS integration configuration to see its departures.',
+    fr: "Ajoutez un arrêt dans la configuration de l'intégration STAS pour voir ses départs.",
+    de: 'Fügen Sie in der Konfiguration der STAS-Integration eine Haltestelle hinzu, um ihre Abfahrten zu sehen.',
+    es: 'Añada una parada en la configuración de la integración STAS para ver sus salidas.',
+  },
+  noDeparture: {
+    en: 'No departure in the coming hours.',
+    fr: 'Aucun départ dans les prochaines heures.',
+    de: 'Keine Abfahrt in den nächsten Stunden.',
+    es: 'Ninguna salida en las próximas horas.',
+  },
+  cancelled: { en: 'Cancelled', fr: 'Supprimé', de: 'Fällt aus', es: 'Cancelado' },
+  late: { en: 'late', fr: 'retard', de: 'Verspätung', es: 'retraso' },
+  realtime: {
+    en: 'Real-time data from the STAS',
+    fr: 'Données en temps réel de la STAS',
+    de: 'Echtzeitdaten der STAS',
+    es: 'Datos en tiempo real de la STAS',
+  },
+  theoretical: {
+    en: 'Theoretical STAS timetable',
+    fr: 'Horaires théoriques de la STAS',
+    de: 'Fahrplan der STAS (Soll-Zeiten)',
+    es: 'Horarios teóricos de la STAS',
+  },
+  refresh: { en: 'Refresh', fr: 'Rafraîchir', de: 'Aktualisieren', es: 'Actualizar' },
+  refreshed: {
+    en: 'Departures refreshed',
+    fr: 'Départs rafraîchis',
+    de: 'Abfahrten aktualisiert',
+    es: 'Salidas actualizadas',
   },
 };
 
-// A live tile references a feature by its external_id: read it from the
-// discovery payload itself, so the widget and the device never disagree.
-function featureExternalId(gladys, config, blueprint, category) {
-  const device = blueprint.buildDevice(gladys, config);
-  return device.features.find((feature) => feature.category === category).external_id;
+/** The text of a multi-language object in the viewer's language (English fallback). */
+export function localize(texts, language) {
+  return texts[language] ?? texts.en;
 }
 
-function plugConnectionStatus(gladys, config) {
-  const { transport, degraded } = plug.transport(gladys, config);
-  const { value, color } = TRANSPORT_STATUS[transport];
-  if (degraded) {
+const truncate = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+
+/** The stop a widget instance shows: the chosen one, else the first followed. */
+function stopOf(gladys, service, settings) {
+  if (settings?.stop) {
+    return findStopByExternalId(gladys, service, settings.stop);
+  }
+  return service.stops[0] ?? null;
+}
+
+function tile(departure, now) {
+  return {
+    type: 'value',
+    value: minutesUntil(departure, now),
+    unit: 'min',
+    label: truncate(`${departure.line} ${departure.destination}`, 24),
+    icon: departure.mode === 'tram' ? 'navigation' : 'truck',
+    color: departure.realtime ? WIDGET_COLORS.PRIMARY : WIDGET_COLORS.NEUTRAL,
+  };
+}
+
+function listItem(departure, now, language) {
+  const label = truncate(`${departure.line} → ${departure.destination}`, 40);
+  if (departure.cancelled) {
     return {
-      value: { en: `${value.en} (degraded mode)`, fr: `${value.fr} (mode dégradé)` },
-      color: WIDGET_COLORS.WARNING,
+      label,
+      value: `${formatClock(departure.scheduled)} · ${localize(TEXTS.cancelled, language)}`,
+      icon: 'x-circle',
+      color: WIDGET_COLORS.DANGER,
     };
   }
-  return { value, color };
+  const late = departure.realtime && departure.delay >= 120;
+  const delay = late
+    ? ` (+${Math.round(departure.delay / 60)} min ${localize(TEXTS.late, language)})`
+    : '';
+  return {
+    label,
+    value: truncate(
+      `${formatClock(departure.expected)} · ${minutesUntil(departure, now)} min${delay}`,
+      40,
+    ),
+    icon: 'clock',
+    color: late
+      ? WIDGET_COLORS.WARNING
+      : departure.realtime
+        ? WIDGET_COLORS.SUCCESS
+        : WIDGET_COLORS.NEUTRAL,
+  };
+}
+
+/** The content of the `next_departures` widget. */
+export async function buildNextDeparturesContent(gladys, { service, settings, language }) {
+  const stop = stopOf(gladys, service, settings);
+  if (!stop) {
+    return {
+      ttl_seconds: 300,
+      components: [{ type: 'text', variant: 'body', text: localize(TEXTS.noStop, language) }],
+    };
+  }
+
+  const departures = await service.departures(stop.key, { limit: TILES + LIST_ITEMS });
+  const now = service.now();
+  const running = departures.filter((departure) => !departure.cancelled);
+  const tiles = running.slice(0, TILES);
+  const listed = departures.filter((departure) => !tiles.includes(departure)).slice(0, LIST_ITEMS);
+  const anyRealtime = departures.some((departure) => departure.realtime || departure.cancelled);
+
+  const components = [{ type: 'text', variant: 'heading', text: truncate(stop.name, 40) }];
+  components.push(...tiles.map((departure) => tile(departure, now)));
+  if (running.length === 0) {
+    components.push({ type: 'text', variant: 'body', text: localize(TEXTS.noDeparture, language) });
+  }
+  if (listed.length > 0) {
+    components.push({
+      type: 'status',
+      items: listed.map((departure) => listItem(departure, now, language)),
+    });
+  }
+  // The body slot is taken by the "no departure" text: say where the times
+  // come from only when there are some.
+  if (running.length > 0) {
+    const realtimeShown = anyRealtime && service.realtime.status === REALTIME_STATUS.OK;
+    components.push({
+      type: 'text',
+      variant: 'caption',
+      text: localize(realtimeShown ? TEXTS.realtime : TEXTS.theoretical, language),
+    });
+  }
+  components.push({
+    type: 'button',
+    label: localize(TEXTS.refresh, language),
+    icon: 'refresh-cw',
+    style: 'secondary',
+    action: { key: ACTIONS.REFRESH, params: { stop: stopDevice.deviceExternalId(gladys, stop) } },
+  });
+  // Minutes change every minute: so does the content.
+  return { ttl_seconds: 60, components };
 }
 
 export const WIDGETS = {
-  [DEMO_STATUS_WIDGET]: {
-    // `settings` holds the per-instance values of the declared `settings`
-    // (none here); `language` and `units` are those of the user viewing the
-    // dashboard, for the values you format yourself. Multi-language objects
-    // (`{ en, fr }`) are picked by the core, like everywhere else.
-    async get(gladys, { config }) {
-      logger.debug(`onWidgetGet <- ${DEMO_STATUS_WIDGET}`);
-      return {
-        // Reload policy: the computed parts below only change with the
-        // config, and index.js nudges the widget on every (re)connection and
-        // config update (see refreshWidgets) — the TTL is just a safety net.
-        ttl_seconds: 300,
-        components: [
-          // Device-bound tiles: LIVE, they follow the published states over
-          // the core's real-time path. No TTL, no nudge involved.
-          {
-            type: 'value',
-            label: { en: 'Temperature', fr: 'Température' },
-            icon: 'thermometer',
-            device_feature: featureExternalId(
-              gladys,
-              config,
-              weatherStation,
-              DEVICE_FEATURE_CATEGORIES.TEMPERATURE_SENSOR,
-            ),
-          },
-          {
-            type: 'value',
-            label: { en: 'Office plug', fr: 'Prise du bureau' },
-            icon: 'zap',
-            device_feature: featureExternalId(
-              gladys,
-              config,
-              plug,
-              DEVICE_FEATURE_CATEGORIES.ENERGY_SENSOR,
-            ),
-          },
-          // Computed rows: what the integration knows that no device feature
-          // carries. Served from the core cache until the TTL or a nudge.
-          {
-            type: 'status',
-            items: [
-              {
-                label: { en: 'Plug connection', fr: 'Connexion de la prise' },
-                icon: 'wifi',
-                ...plugConnectionStatus(gladys, config),
-              },
-              {
-                label: { en: 'Observed location', fr: 'Position observée' },
-                icon: 'map-pin',
-                value: `${config.latitude.toFixed(2)}, ${config.longitude.toFixed(2)}`,
-                color: WIDGET_COLORS.NEUTRAL,
-              },
-            ],
-          },
-          // `params` are declared HERE and sent back as-is: the handler never
-          // receives user input (a dashboard can hang on a public wall).
-          {
-            type: 'button',
-            label: { en: 'Identify the light', fr: 'Identifier la lampe' },
-            icon: 'eye',
-            style: 'secondary',
-            action: {
-              key: DEMO_STATUS_ACTIONS.IDENTIFY_LIGHT,
-              params: { device: light.deviceExternalId(gladys) },
-            },
-          },
-        ],
-      };
+  [NEXT_DEPARTURES_WIDGET]: {
+    get(gladys, { settings, language, service }) {
+      logger.debug(`onWidgetGet <- ${NEXT_DEPARTURES_WIDGET}`);
+      return buildNextDeparturesContent(gladys, { service, settings, language });
     },
 
-    // Resolve an optional toast (string or multi-language object, ≤ 200
-    // characters). After a successful action the core drops the cached
-    // content and every open dashboard refetches it: no nudge needed.
-    async action(gladys, { actionKey, params, config }) {
-      logger.info(`onWidgetAction <- ${DEMO_STATUS_WIDGET}.${actionKey}`);
-      if (actionKey === DEMO_STATUS_ACTIONS.IDENTIFY_LIGHT) {
-        return identifyDevice(gladys, params.device, config);
+    // `params` are the ones this content declared, never user input.
+    async action(gladys, { actionKey, params, service, context }) {
+      logger.info(`onWidgetAction <- ${NEXT_DEPARTURES_WIDGET}.${actionKey}`);
+      if (actionKey !== ACTIONS.REFRESH) {
+        throw new Error(`Unknown widget action: ${actionKey}`);
       }
-      // Throwing acks the action as failed: the message reaches the user.
-      throw new Error(`Unknown widget action: ${actionKey}`);
+      const stop = findStopByExternalId(gladys, service, params.stop);
+      if (!stop) {
+        throw new Error('This stop is no longer followed.');
+      }
+      await service.getRealtime({ force: true });
+      await refreshStop(gladys, service, stop, context);
+      // The core drops the cached content after a successful action.
+      return TEXTS.refreshed;
     },
   },
 };
 
-/**
- * Freshness nudge: ask the core to re-pull every widget NOW instead of
- * waiting for the content TTL. Call it when you KNOW a computed content
- * changed (here: the config, which drives the plug transport and the observed
- * location) — and after every (re)connection, since the nudges are
- * fire-and-forget: rate-limited core-side to 1 per 10 s per widget, dropped
- * silently while disconnected.
- */
+/** Ask the core to re-pull every widget now (after a configuration change). */
 export function refreshWidgets(gladys) {
   for (const key of Object.keys(WIDGETS)) {
     gladys.requestWidgetRefresh(key);
