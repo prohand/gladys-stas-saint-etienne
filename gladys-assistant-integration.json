@@ -8,8 +8,8 @@
     "de": "Nächste Abfahrten der STAS-Straßenbahnen und -Busse in Saint-Étienne",
     "es": "Próximas salidas de tranvías y autobuses STAS en Saint-Étienne"
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/prohand/gladys-stas-saint-etienne:1.0.0",
+  "version": "1.1.0",
+  "docker_image": "ghcr.io/prohand/gladys-stas-saint-etienne:1.1.0",
   "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-stas-saint-etienne/main/cover.png",
   "categories": ["services"],
@@ -258,30 +258,60 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          }
         },
         {
           "key": "line",
           "type": "string",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" },
-          "placeholder": { "en": "e.g. T1", "fr": "ex. T1", "de": "z. B. T1", "es": "p. ej. T1" }
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          },
+          "placeholder": {
+            "en": "e.g. T1",
+            "fr": "ex. T1",
+            "de": "z. B. T1",
+            "es": "p. ej. T1"
+          }
         }
       ],
       "variables": [
         {
           "key": "stop",
           "type": "string",
-          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          }
         },
         {
           "key": "line",
           "type": "string",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" }
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
         },
         {
           "key": "destination",
           "type": "string",
-          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
         },
         {
           "key": "time",
@@ -344,30 +374,60 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          }
         },
         {
           "key": "line",
           "type": "string",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" },
-          "placeholder": { "en": "e.g. T1", "fr": "ex. T1", "de": "z. B. T1", "es": "p. ej. T1" }
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          },
+          "placeholder": {
+            "en": "e.g. T1",
+            "fr": "ex. T1",
+            "de": "z. B. T1",
+            "es": "p. ej. T1"
+          }
         }
       ],
       "variables": [
         {
           "key": "stop",
           "type": "string",
-          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          }
         },
         {
           "key": "line",
           "type": "string",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" }
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
         },
         {
           "key": "destination",
           "type": "string",
-          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
         },
         {
           "key": "time",
@@ -420,30 +480,60 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          }
         },
         {
           "key": "line",
           "type": "string",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" },
-          "placeholder": { "en": "e.g. T1", "fr": "ex. T1", "de": "z. B. T1", "es": "p. ej. T1" }
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          },
+          "placeholder": {
+            "en": "e.g. T1",
+            "fr": "ex. T1",
+            "de": "z. B. T1",
+            "es": "p. ej. T1"
+          }
         }
       ],
       "variables": [
         {
           "key": "stop",
           "type": "string",
-          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          }
         },
         {
           "key": "line",
           "type": "string",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" }
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
         },
         {
           "key": "destination",
           "type": "string",
-          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
         },
         {
           "key": "time",
@@ -479,7 +569,12 @@
           "key": "stop",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" },
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          },
           "required": true
         },
         {
@@ -529,17 +624,32 @@
         {
           "key": "stop",
           "type": "string",
-          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          }
         },
         {
           "key": "line",
           "type": "string",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" }
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
         },
         {
           "key": "destination",
           "type": "string",
-          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
         },
         {
           "key": "time",
@@ -634,7 +744,12 @@
           "key": "stop",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" },
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          },
           "description": {
             "en": "Leave empty to show the first followed stop.",
             "fr": "Laisser vide pour afficher le premier arrêt suivi.",
