@@ -2,7 +2,7 @@
   "name": "gladys-stas-saint-etienne",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Next STAS tram and bus departures in Saint-Étienne, for Gladys Assistant.",
   "type": "module",
   "main": "index.js",
   "scripts": {

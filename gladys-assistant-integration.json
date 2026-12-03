@@ -4,176 +4,645 @@
   "name": "STAS Saint-Étienne",
   "description": {
     "en": "Next tram and bus departures in Saint-Étienne",
-    "fr": "Intégration STAS Saint-Étienne pour Gladys Assistant.",
-    "de": "STAS Saint-Étienne-Integration für Gladys Assistant.",
-    "es": "Integración de STAS Saint-Étienne para Gladys Assistant."
+    "fr": "Prochains départs des trams et bus STAS à Saint-Étienne",
+    "de": "Nächste Abfahrten der STAS-Straßenbahnen und -Busse in Saint-Étienne",
+    "es": "Próximas salidas de tranvías y autobuses STAS en Saint-Étienne"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-stas-saint-etienne:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-stas-saint-etienne/main/cover.png",
   "categories": ["services"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
+  "countries": ["FR"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The departures come from the open data of Saint-Étienne Métropole: the STAS timetable, corrected in real time when the network publishes delays. No account, no API key. Type the stops to follow, then add their devices from the Discovery tab. Not sure of a stop name? Use the \"Search a stop\" action below.",
+        "fr": "Les départs viennent des données ouvertes de Saint-Étienne Métropole : les horaires de la STAS, corrigés en temps réel quand le réseau publie les retards. Pas de compte, pas de clé d'API. Saisissez les arrêts à suivre, puis ajoutez leurs appareils depuis l'onglet Découverte. Un doute sur le nom d'un arrêt ? Utilisez l'action « Rechercher un arrêt » ci-dessous.",
+        "de": "Die Abfahrten stammen aus den offenen Daten von Saint-Étienne Métropole: der STAS-Fahrplan, in Echtzeit korrigiert, wenn das Netz Verspätungen veröffentlicht. Kein Konto, kein API-Schlüssel. Geben Sie die zu verfolgenden Haltestellen ein und fügen Sie ihre Geräte im Tab Erkennung hinzu. Unsicher beim Namen? Nutzen Sie unten die Aktion „Haltestelle suchen“.",
+        "es": "Las salidas proceden de los datos abiertos de Saint-Étienne Métropole: los horarios de la STAS, corregidos en tiempo real cuando la red publica los retrasos. Sin cuenta ni clave de API. Escriba las paradas que desea seguir y añada sus dispositivos desde la pestaña Descubrimiento. ¿Duda del nombre de una parada? Use la acción «Buscar una parada»."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://transport.data.gouv.fr/datasets/horaires-du-reseau-stas",
+          "label": {
+            "en": "STAS open data",
+            "fr": "Données ouvertes STAS",
+            "de": "Offene STAS-Daten",
+            "es": "Datos abiertos STAS"
+          }
+        },
+        {
+          "url": "https://www.reseau-stas.fr",
+          "label": {
+            "en": "STAS network",
+            "fr": "Réseau STAS",
+            "de": "STAS-Netz",
+            "es": "Red STAS"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "stops",
+      "type": "string",
+      "label": {
+        "en": "Stops",
+        "fr": "Arrêts",
+        "de": "Haltestellen",
+        "es": "Paradas"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Stops to follow, separated by commas. A name follows the stop in both directions; the id of a boarding point (e.g. 27GA41) follows one direction only.",
+        "fr": "Arrêts à suivre, séparés par des virgules. Un nom suit l'arrêt dans les deux sens ; l'identifiant d'un point d'arrêt (ex. 27GA41) suit un seul sens.",
+        "de": "Zu verfolgende Haltestellen, durch Kommas getrennt. Ein Name verfolgt die Haltestelle in beide Richtungen, die Kennung eines Haltepunkts (z. B. 27GA41) nur eine Richtung.",
+        "es": "Paradas que seguir, separadas por comas. Un nombre sigue la parada en ambos sentidos; el identificador de un andén (p. ej. 27GA41) sigue un solo sentido."
+      },
+      "placeholder": {
+        "en": "e.g. Bellevue, Hôtel de Ville",
+        "fr": "ex. Bellevue, Hôtel de Ville",
+        "de": "z. B. Bellevue, Hôtel de Ville",
+        "es": "p. ej. Bellevue, Hôtel de Ville"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "lines",
+      "type": "string",
+      "label": {
+        "en": "Lines",
+        "fr": "Lignes",
+        "de": "Linien",
+        "es": "Líneas"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Only keep these lines, separated by commas. Leave empty for every line.",
+        "fr": "Ne garder que ces lignes, séparées par des virgules. Laisser vide pour toutes les lignes.",
+        "de": "Nur diese Linien behalten, durch Kommas getrennt. Leer lassen für alle Linien.",
+        "es": "Conservar solo estas líneas, separadas por comas. Dejar vacío para todas las líneas."
+      },
+      "placeholder": {
+        "en": "e.g. T1, T3, M3",
+        "fr": "ex. T1, T3, M3",
+        "de": "z. B. T1, T3, M3",
+        "es": "p. ej. T1, T3, M3"
+      },
+      "required": false
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "departures_count",
+      "type": "number",
+      "label": {
+        "en": "Departures listed",
+        "fr": "Départs listés",
+        "de": "Angezeigte Abfahrten",
+        "es": "Salidas mostradas"
+      },
+      "description": {
+        "en": "Number of departures in the \"Next departures\" text of each stop.",
+        "fr": "Nombre de départs dans le texte « Prochains départs » de chaque arrêt.",
+        "de": "Anzahl der Abfahrten im Text „Nächste Abfahrten“ jeder Haltestelle.",
+        "es": "Número de salidas en el texto «Próximas salidas» de cada parada."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": 3,
+      "min": 1,
+      "max": 10
+    },
+    {
+      "key": "realtime",
+      "type": "boolean",
+      "label": {
+        "en": "Use real-time data",
+        "fr": "Utiliser le temps réel",
+        "de": "Echtzeitdaten verwenden",
+        "es": "Usar datos en tiempo real"
+      },
+      "description": {
+        "en": "Correct the timetable with the delays and cancellations the STAS publishes. Without it, only the theoretical times are shown.",
+        "fr": "Corriger les horaires avec les retards et suppressions publiés par la STAS. Sans cela, seuls les horaires théoriques sont affichés.",
+        "de": "Den Fahrplan mit den von der STAS veröffentlichten Verspätungen und Ausfällen korrigieren. Ohne diese Option werden nur die Soll-Zeiten angezeigt.",
+        "es": "Corregir los horarios con los retrasos y cancelaciones que publica la STAS. Sin ello, solo se muestran los horarios teóricos."
+      },
+      "required": false,
+      "default": true
+    },
+    {
+      "key": "alert_minutes",
+      "type": "number",
+      "label": {
+        "en": "\"Departure soon\" notice (min)",
+        "fr": "Préavis « Départ imminent » (min)",
+        "de": "Vorlauf „Abfahrt bald“ (Min.)",
+        "es": "Aviso «Salida próxima» (min)"
+      },
+      "description": {
+        "en": "The \"Departure soon\" scene trigger fires this many minutes before each departure. 0 disables it.",
+        "fr": "Le déclencheur de scène « Départ imminent » se déclenche ce nombre de minutes avant chaque départ. 0 le désactive.",
+        "de": "Der Szenen-Auslöser „Abfahrt bald“ wird so viele Minuten vor jeder Abfahrt ausgelöst. 0 deaktiviert ihn.",
+        "es": "El disparador de escena «Salida próxima» se activa estos minutos antes de cada salida. 0 lo desactiva."
+      },
+      "required": false,
+      "default": 5,
+      "min": 0,
+      "max": 60
+    },
+    {
+      "key": "delay_minutes",
+      "type": "number",
+      "label": {
+        "en": "Delay threshold (min)",
+        "fr": "Seuil de retard (min)",
+        "de": "Verspätungsschwelle (Min.)",
+        "es": "Umbral de retraso (min)"
+      },
+      "description": {
+        "en": "The \"Departure delayed\" scene trigger fires for a departure late by at least this many minutes.",
+        "fr": "Le déclencheur de scène « Départ en retard » se déclenche pour un départ en retard d'au moins ce nombre de minutes.",
+        "de": "Der Szenen-Auslöser „Abfahrt verspätet“ wird für eine Abfahrt mit mindestens so vielen Minuten Verspätung ausgelöst.",
+        "es": "El disparador de escena «Salida con retraso» se activa para una salida con al menos estos minutos de retraso."
+      },
+      "required": false,
+      "default": 5,
+      "min": 1,
+      "max": 60
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the stops are refreshed, in seconds (one minute minimum).",
+        "fr": "Fréquence de rafraîchissement des arrêts, en secondes (une minute minimum).",
+        "de": "Wie oft die Haltestellen aktualisiert werden, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de actualización de las paradas, en segundos (un minuto como mínimo)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
-      "max": 3600
+      "max": 600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "search_stops",
+      "label": {
+        "en": "Search a stop",
+        "fr": "Rechercher un arrêt",
+        "de": "Haltestelle suchen",
+        "es": "Buscar una parada"
+      },
+      "timeout_seconds": 120,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "key": "query",
+          "type": "string",
+          "label": {
+            "en": "Part of the stop name",
+            "fr": "Partie du nom de l'arrêt",
+            "de": "Teil des Haltestellennamens",
+            "es": "Parte del nombre de la parada"
+          },
+          "placeholder": {
+            "en": "e.g. chateaucreux",
+            "fr": "ex. chateaucreux",
+            "de": "z. B. chateaucreux",
+            "es": "p. ej. chateaucreux"
+          },
           "required": true
         }
       ]
+    },
+    {
+      "key": "reload_timetable",
+      "label": {
+        "en": "Download the timetable again",
+        "fr": "Retélécharger les horaires",
+        "de": "Fahrplan neu herunterladen",
+        "es": "Volver a descargar los horarios"
+      },
+      "timeout_seconds": 120
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "departure_soon",
+      "label": {
+        "en": "Departure soon",
+        "fr": "Départ imminent",
+        "de": "Abfahrt bald",
+        "es": "Salida próxima"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A tram or bus leaves a followed stop within the notice set in the configuration.",
+        "fr": "Un tram ou un bus part d'un arrêt suivi dans le préavis réglé dans la configuration.",
+        "de": "Eine Straßenbahn oder ein Bus fährt innerhalb des eingestellten Vorlaufs an einer verfolgten Haltestelle ab.",
+        "es": "Un tranvía o autobús sale de una parada seguida dentro del aviso configurado."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "key": "line",
+          "type": "string",
+          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" },
+          "placeholder": { "en": "e.g. T1", "fr": "ex. T1", "de": "z. B. T1", "es": "p. ej. T1" }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "stop",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+        },
+        {
+          "key": "time",
+          "type": "string",
+          "label": {
+            "en": "Departure time",
+            "fr": "Heure de départ",
+            "de": "Abfahrtszeit",
+            "es": "Hora de salida"
+          }
+        },
+        {
+          "key": "minutes",
+          "type": "number",
+          "label": {
+            "en": "Minutes before departure",
+            "fr": "Minutes avant le départ",
+            "de": "Minuten bis zur Abfahrt",
+            "es": "Minutos antes de la salida"
+          }
+        },
+        {
+          "key": "delay_minutes",
+          "type": "number",
+          "label": {
+            "en": "Delay (min)",
+            "fr": "Retard (min)",
+            "de": "Verspätung (Min.)",
+            "es": "Retraso (min)"
+          }
+        },
+        {
+          "key": "realtime",
+          "type": "boolean",
+          "label": {
+            "en": "Real-time time",
+            "fr": "Heure en temps réel",
+            "de": "Echtzeit-Uhrzeit",
+            "es": "Hora en tiempo real"
+          }
+        }
+      ]
+    },
+    {
+      "key": "departure_delayed",
+      "label": {
+        "en": "Departure delayed",
+        "fr": "Départ en retard",
+        "de": "Abfahrt verspätet",
+        "es": "Salida con retraso"
+      },
+      "description": {
+        "en": "The real-time data announces a departure late by at least the delay threshold of the configuration.",
+        "fr": "Le temps réel annonce un départ en retard d'au moins le seuil de retard de la configuration.",
+        "de": "Die Echtzeitdaten melden eine Abfahrt mit mindestens der eingestellten Verspätungsschwelle.",
+        "es": "Los datos en tiempo real anuncian una salida con al menos el umbral de retraso configurado."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" },
+          "placeholder": { "en": "e.g. T1", "fr": "ex. T1", "de": "z. B. T1", "es": "p. ej. T1" }
+        }
+      ],
+      "variables": [
+        {
+          "key": "stop",
+          "type": "string",
+          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+        },
+        {
+          "key": "time",
+          "type": "string",
+          "label": {
+            "en": "Expected time",
+            "fr": "Heure prévue",
+            "de": "Erwartete Zeit",
+            "es": "Hora prevista"
+          }
+        },
+        {
+          "key": "minutes",
+          "type": "number",
+          "label": {
+            "en": "Minutes before departure",
+            "fr": "Minutes avant le départ",
+            "de": "Minuten bis zur Abfahrt",
+            "es": "Minutos antes de la salida"
+          }
+        },
+        {
+          "key": "delay_minutes",
+          "type": "number",
+          "label": {
+            "en": "Delay (min)",
+            "fr": "Retard (min)",
+            "de": "Verspätung (Min.)",
+            "es": "Retraso (min)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "departure_cancelled",
+      "label": {
+        "en": "Departure cancelled",
+        "fr": "Départ supprimé",
+        "de": "Abfahrt fällt aus",
+        "es": "Salida cancelada"
+      },
+      "description": {
+        "en": "The real-time data announces that an upcoming departure from a followed stop is cancelled.",
+        "fr": "Le temps réel annonce qu'un prochain départ d'un arrêt suivi est supprimé.",
+        "de": "Die Echtzeitdaten melden, dass eine kommende Abfahrt an einer verfolgten Haltestelle ausfällt.",
+        "es": "Los datos en tiempo real anuncian que una próxima salida de una parada seguida se cancela."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" },
+          "placeholder": { "en": "e.g. T1", "fr": "ex. T1", "de": "z. B. T1", "es": "p. ej. T1" }
+        }
+      ],
+      "variables": [
+        {
+          "key": "stop",
+          "type": "string",
+          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+        },
+        {
+          "key": "time",
+          "type": "string",
+          "label": {
+            "en": "Scheduled time",
+            "fr": "Heure théorique",
+            "de": "Planmäßige Zeit",
+            "es": "Hora programada"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "get_next_departure",
+      "label": {
+        "en": "Get the next departure",
+        "fr": "Obtenir le prochain départ",
+        "de": "Nächste Abfahrt abrufen",
+        "es": "Obtener la próxima salida"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Reads the next departure from a stop, optionally of some lines or towards a destination.",
+        "fr": "Lit le prochain départ d'un arrêt, éventuellement de certaines lignes ou vers une destination.",
+        "de": "Liest die nächste Abfahrt einer Haltestelle, optional bestimmter Linien oder in eine Richtung.",
+        "es": "Lee la próxima salida de una parada, opcionalmente de ciertas líneas o hacia un destino."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
+          "key": "stop",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" },
           "required": true
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": {
+            "en": "Lines (optional)",
+            "fr": "Lignes (facultatif)",
+            "de": "Linien (optional)",
+            "es": "Líneas (opcional)"
+          },
+          "placeholder": {
+            "en": "e.g. T1, T3",
+            "fr": "ex. T1, T3",
+            "de": "z. B. T1, T3",
+            "es": "p. ej. T1, T3"
+          }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": {
+            "en": "Destination (optional)",
+            "fr": "Destination (facultatif)",
+            "de": "Ziel (optional)",
+            "es": "Destino (opcional)"
+          },
+          "placeholder": {
+            "en": "e.g. Solaure",
+            "fr": "ex. Solaure",
+            "de": "z. B. Solaure",
+            "es": "p. ej. Solaure"
+          }
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "found",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Departure found",
+            "fr": "Départ trouvé",
+            "de": "Abfahrt gefunden",
+            "es": "Salida encontrada"
+          }
+        },
+        {
+          "key": "stop",
+          "type": "string",
+          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" }
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": { "en": "Line", "fr": "Ligne", "de": "Linie", "es": "Línea" }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": { "en": "Destination", "fr": "Destination", "de": "Ziel", "es": "Destino" }
+        },
+        {
+          "key": "time",
+          "type": "string",
+          "label": {
+            "en": "Departure time",
+            "fr": "Heure de départ",
+            "de": "Abfahrtszeit",
+            "es": "Hora de salida"
+          }
+        },
+        {
+          "key": "minutes",
+          "type": "number",
+          "label": {
+            "en": "Minutes before departure",
+            "fr": "Minutes avant le départ",
+            "de": "Minuten bis zur Abfahrt",
+            "es": "Minutos antes de la salida"
+          }
+        },
+        {
+          "key": "delay_minutes",
+          "type": "number",
+          "label": {
+            "en": "Delay (min)",
+            "fr": "Retard (min)",
+            "de": "Verspätung (Min.)",
+            "es": "Retraso (min)"
+          }
+        },
+        {
+          "key": "realtime",
+          "type": "boolean",
+          "label": {
+            "en": "Real-time time",
+            "fr": "Heure en temps réel",
+            "de": "Echtzeit-Uhrzeit",
+            "es": "Hora en tiempo real"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_departures",
+      "label": {
+        "en": "Refresh the departures",
+        "fr": "Rafraîchir les départs",
+        "de": "Abfahrten aktualisieren",
+        "es": "Actualizar las salidas"
+      },
+      "description": {
+        "en": "Refreshes every followed stop now, before a condition on their next departures.",
+        "fr": "Rafraîchit tout de suite chaque arrêt suivi, avant une condition sur leurs prochains départs.",
+        "de": "Aktualisiert sofort alle verfolgten Haltestellen, vor einer Bedingung auf ihre nächsten Abfahrten.",
+        "es": "Actualiza ahora todas las paradas seguidas, antes de una condición sobre sus próximas salidas."
+      },
+      "timeout_seconds": 60,
+      "outputs": [
+        {
+          "key": "stops",
+          "type": "number",
+          "label": {
+            "en": "Stops refreshed",
+            "fr": "Arrêts rafraîchis",
+            "de": "Aktualisierte Haltestellen",
+            "es": "Paradas actualizadas"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "next_departures",
+      "label": {
+        "en": "STAS departures",
+        "fr": "Départs STAS",
+        "de": "STAS-Abfahrten",
+        "es": "Salidas STAS"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Departure board of a stop: next trams and buses, delays and cancellations.",
+        "fr": "Tableau des départs d'un arrêt : prochains trams et bus, retards et suppressions.",
+        "de": "Abfahrtstafel einer Haltestelle: nächste Straßenbahnen und Busse, Verspätungen und Ausfälle.",
+        "es": "Panel de salidas de una parada: próximos tranvías y autobuses, retrasos y cancelaciones."
+      },
+      "icon": "clock",
+      "action_timeout_seconds": 30,
+      "settings": [
+        {
+          "key": "stop",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Stop", "fr": "Arrêt", "de": "Haltestelle", "es": "Parada" },
+          "description": {
+            "en": "Leave empty to show the first followed stop.",
+            "fr": "Laisser vide pour afficher le premier arrêt suivi.",
+            "de": "Leer lassen, um die erste verfolgte Haltestelle anzuzeigen.",
+            "es": "Dejar vacío para mostrar la primera parada seguida."
+          }
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="534" viewBox="0 0 800 534">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d2547"/>
+      <stop offset="1" stop-color="#173a6b"/>
+    </linearGradient>
+    <linearGradient id="tram" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f6f9"/>
+      <stop offset="1" stop-color="#d9dee6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="534" fill="url(#sky)"/>
+  <!-- Hills of the Pilat, behind the city -->
+  <path d="M0 430 C120 360 220 390 320 350 C420 310 520 360 620 330 C700 305 760 320 800 300 L800 534 L0 534 Z" fill="#1f4a80" opacity="0.55"/>
+  <!-- Overhead line -->
+  <line x1="0" y1="238" x2="800" y2="238" stroke="#7f95b5" stroke-width="2"/>
+
+  <!-- Tram, coming from the left -->
+  <g transform="translate(40 250)">
+    <line x1="150" y1="-12" x2="185" y2="-12" stroke="#c9d2df" stroke-width="4"/>
+    <line x1="168" y1="-12" x2="150" y2="0" stroke="#c9d2df" stroke-width="4"/>
+    <line x1="168" y1="-12" x2="186" y2="0" stroke="#c9d2df" stroke-width="4"/>
+    <rect x="0" y="0" width="330" height="128" rx="26" fill="url(#tram)"/>
+    <path d="M330 26 Q330 0 304 0 L280 0 L280 128 L304 128 Q330 128 330 102 Z" fill="#e30613"/>
+    <rect x="0" y="94" width="330" height="14" fill="#e30613"/>
+    <rect x="22" y="22" width="60" height="50" rx="8" fill="#20334f"/>
+    <rect x="96" y="22" width="60" height="50" rx="8" fill="#20334f"/>
+    <rect x="170" y="22" width="60" height="50" rx="8" fill="#20334f"/>
+    <rect x="244" y="22" width="62" height="50" rx="10" fill="#20334f"/>
+    <rect x="252" y="30" width="40" height="16" rx="3" fill="#ffb400"/>
+    <text x="272" y="43" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="13" font-weight="700" fill="#20334f" text-anchor="middle">T1</text>
+    <circle cx="60" cy="138" r="13" fill="#2b2f36"/>
+    <circle cx="270" cy="138" r="13" fill="#2b2f36"/>
+  </g>
+  <!-- Rails -->
+  <rect x="0" y="401" width="800" height="6" fill="#8fa3bf"/>
+
+  <!-- Departure board -->
+  <g transform="translate(450 70)">
+    <rect x="0" y="0" width="310" height="196" rx="16" fill="#0a1a30" stroke="#3a5a86" stroke-width="2"/>
+    <g font-family="DejaVu Sans, Liberation Sans, sans-serif" font-weight="700">
+      <g transform="translate(20 24)">
+        <rect width="52" height="34" rx="8" fill="#e30613"/>
+        <text x="26" y="24" font-size="18" fill="#ffffff" text-anchor="middle">T1</text>
+        <rect x="68" y="12" width="120" height="10" rx="5" fill="#3a5a86"/>
+        <text x="270" y="25" font-size="22" fill="#ffb400" text-anchor="end">2 min</text>
+      </g>
+      <g transform="translate(20 80)">
+        <rect width="52" height="34" rx="8" fill="#02509e"/>
+        <text x="26" y="24" font-size="18" fill="#ffffff" text-anchor="middle">T2</text>
+        <rect x="68" y="12" width="96" height="10" rx="5" fill="#3a5a86"/>
+        <text x="270" y="25" font-size="22" fill="#ffb400" text-anchor="end">6 min</text>
+      </g>
+      <g transform="translate(20 136)">
+        <rect width="52" height="34" rx="8" fill="#009640"/>
+        <text x="26" y="24" font-size="18" fill="#ffffff" text-anchor="middle">T3</text>
+        <rect x="68" y="12" width="84" height="10" rx="5" fill="#3a5a86"/>
+        <text x="270" y="25" font-size="22" fill="#ffb400" text-anchor="end">11 min</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Name -->
+  <g font-family="DejaVu Sans, Liberation Sans, sans-serif" fill="#ffffff">
+    <text x="40" y="96" font-size="74" font-weight="700">STAS</text>
+    <text x="40" y="150" font-size="40" font-weight="700">Saint-Étienne</text>
+    <text x="40" y="190" font-size="20" fill="#c9d6ea">Tram &amp; bus departures · Gladys</text>
+  </g>
+  <rect x="40" y="440" width="720" height="2" fill="#3a5a86"/>
+  <text x="40" y="492" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="22" fill="#c9d6ea">Prochains départs, retards et suppressions en temps réel</text>
+</svg>

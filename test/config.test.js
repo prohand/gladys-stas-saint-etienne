@@ -1,33 +1,47 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import { normalizeConfig, parseList, DEFAULT_CONFIG } from '../src/config.js';
 
 test('normalizeConfig returns the defaults when called with no argument', () => {
-  assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+  assert.deepEqual(normalizeConfig(), {
+    ...DEFAULT_CONFIG,
+    stops: [],
+    lines: [],
+  });
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
+test('the stops and lines are comma-separated lists', () => {
+  const config = normalizeConfig({
+    stops: ' Bellevue,, Hôtel de Ville ;27GA41\nSolaure',
+    lines: 'T1, m3',
+  });
+  assert.deepEqual(config.stops, ['Bellevue', 'Hôtel de Ville', '27GA41', 'Solaure']);
+  assert.deepEqual(config.lines, ['T1', 'm3']);
+  assert.deepEqual(parseList(undefined), []);
 });
 
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
+test('normalizeConfig coerces numeric strings coming from a form, within bounds', () => {
+  const config = normalizeConfig({
+    departures_count: '5',
+    alert_minutes: '0',
+    delay_minutes: '99',
+    poll_frequency: '10',
+  });
+  assert.equal(config.departures_count, 5);
+  assert.equal(config.alert_minutes, 0);
+  assert.equal(config.delay_minutes, 60);
+  assert.equal(config.poll_frequency, 60, 'Gladys polls once a minute at most');
 });
 
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
+test('normalizeConfig falls back to the default for a missing or invalid number', () => {
+  const config = normalizeConfig({ departures_count: '', poll_frequency: 'abc' });
+  assert.equal(config.departures_count, DEFAULT_CONFIG.departures_count);
   assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
 });
 
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('the real-time data is on unless explicitly turned off', () => {
+  assert.equal(normalizeConfig().realtime, true);
+  assert.equal(normalizeConfig({ realtime: false }).realtime, false);
+  assert.equal(normalizeConfig({ realtime: 'false' }).realtime, false);
+  assert.equal(normalizeConfig({ realtime: true }).realtime, true);
 });
