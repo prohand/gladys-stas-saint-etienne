@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-22
+
+- Maintenance release, no functional change.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added
@@ -32,5 +36,6 @@ the notes of the version's GitHub Release.
 
 - The template's demonstration devices, weather example, actions, scene entries and widget.
 
-[Unreleased]: https://github.com/prohand/gladys-stas-saint-etienne/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/prohand/gladys-stas-saint-etienne/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/prohand/gladys-stas-saint-etienne/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/prohand/gladys-stas-saint-etienne/releases/tag/v1.1.0
